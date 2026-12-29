@@ -1,12 +1,12 @@
 'use strict';
 // Marionetta: 16 ossa, pose calcolate a ogni fotogramma e ammorbidite, così ogni passaggio si fonde nel successivo.
 class Rig {
-  constructor(id, gold) {
-    const G = creatureGeo(id); this.id = id; this.plan = SPECIES[id].plan; this.h = G.h; this.sp = SPECIES[id];
+  constructor(id, shiny) {
+    const G = creatureGeo(id, shiny); this.id = id; this.plan = SPECIES[id].plan; this.h = G.h; this.sp = SPECIES[id];
     this.bones = G.piv.map(() => new THREE.Bone());
     G.piv.forEach((p, i) => { const q = PARENT[i] < 0 ? [0, 0, 0] : G.piv[PARENT[i]]; this.bones[i].position.set(p[0] - q[0], p[1] - q[1], p[2] - q[2]); if (i) this.bones[PARENT[i]].add(this.bones[i]); });
     this.bodyY = this.bones[1].position.y;
-    this.mat = paperMat(); this.mat.u.uGold.value = gold ? .85 : 0;
+    this.mat = paperMat(); this.mat.u.uShine.value = shiny ? 1 : 0;
     this.mesh = new THREE.SkinnedMesh(G.g, this.mat); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false;
     this.mesh.add(this.bones[0]); this.mesh.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(this.bones));
     this.obj = new THREE.Group(); this.obj.add(this.mesh);

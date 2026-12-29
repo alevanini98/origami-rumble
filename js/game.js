@@ -99,11 +99,11 @@ const G = {
     if (o.isP) { this.teamKo++; this.slow = .5; this.addShake(.4); this.pend = .9; return; } if (o.ally) return;
     this.kos++; this.push(o, dx * 5, dz * 5); this.gauge = Math.min(100, this.gauge + (o.role ? 1 + o.role.st * .7 : 3)); if (e && e.mon.t === 'riciclata' && e.isP) this.heal(.03);
     const n = o.boss ? 30 : Math.max(1, Math.round(o.role.st * rand(.7, 1.3))); for (let i = 0; i < n; i++) this.drop(FX.stars, o); if (!o.boss && Math.random() < o.role.gl) this.drop(FX.glues, o);
-    const need = !this.endless && this.idx === 0 ? 2 : 1, last = this.lastRoom && !this.queue.length && this.foes(this.player).length === 0; let sheet = o.boss ? (!SAVE.seen[o.mon.sp] || Math.random() < .35) : Math.random() < o.role.sh; if (!o.boss && last && this.drops < need) sheet = true; if (this.idx === 0 && this.kos === 6 && !this.drops && !this.endless) sheet = true; if (this.drops >= 8) sheet = false; if (sheet) this.dropSheet(o);
+    const need = !this.endless && this.idx === 0 ? 2 : 1, last = this.lastRoom && !this.queue.length && this.foes(this.player).length === 0; let sheet = o.boss ? (!SAVE.seen[o.mon.sp] || Math.random() < .35) : Math.random() < o.role.sh; if (!o.boss && last && this.drops < need) sheet = true; if (this.idx === 0 && this.kos === 6 && !this.drops && !this.endless) sheet = true; if (this.drops >= 8) sheet = false; if (o.mon.g) sheet = true; if (sheet) this.dropSheet(o);
     if (o.boss) { this.bossE = null; this.slow = 1; this.stop = .12; this.addShake(.8); this.queue = []; for (const q of this.foes(this.player)) if (q !== o) { q.hp = 0; this.fall(q); } UI.boss(null); }
   },
   drop(list, o) { const a = rand(TAU), v = rand(1.5, 5); list.push({ x: o.x, y: .5, z: o.z, vx: Math.sin(a) * v, vz: Math.cos(a) * v, vy: rand(3, 6), t: rand(3), age: 0 }); },
-  dropSheet(o) { this.drops++; const m = new THREE.Mesh(this.sheetG[o.el], this.sheetM); m.castShadow = true; GFX.play.add(m); const mon = genMon(o.mon.sp, this.pow * (o.boss ? 1.12 : 1)); this.sheets.push({ o: m, mon, x: o.x, z: o.z, y: 1, vy: 6, t: 0 }); FX.decal(5, o.x, o.z, 1, 1, EL[o.el].l, 60, { spin: 1.5 }).tagS = this.sheets[this.sheets.length - 1]; },
+  dropSheet(o) { this.drops++; const m = new THREE.Mesh(this.sheetG[o.el], this.sheetM); m.castShadow = true; GFX.play.add(m); const mon = genMon(o.mon.sp, this.pow * (o.boss ? 1.12 : 1), { g: o.mon.g }); this.sheets.push({ o: m, mon, x: o.x, z: o.z, y: 1, vy: 6, t: 0 }); const d = FX.decal(5, o.x, o.z, 1, 1, EL[o.el].l, 60, { spin: 1.5 }); if (d) d.tagS = this.sheets[this.sheets.length - 1]; },
   heal(f) { const T = this.team[this.ti], v = Math.round(T.max * f); if (T.hp <= 0) return; T.hp = this.player.hp = Math.min(T.max, T.hp + v); FX.num(this.player.x, 1.7, this.player.z, '+' + v, 'heal'); UI.team(); },
   rally() {
     if (this.gauge < 100 || this.over || this.player.dead) return; this.gauge = 0; const P = this.player; AU.play('rally'); this.slow = .35; this.addShake(.4); FX.decal(1, P.x, P.z, 7, 7, '#ffe27a', .6); FX.confetti(P.x, 1, P.z, ELS.map(e => EL[e].c), 60, 10, .22); this.heal(.2);
@@ -111,8 +111,9 @@ const G = {
   },
   // --- ondate
   spawnFoe(sp, o = {}) {
+    const shiny = o.g !== undefined ? o.g : Math.random() < SHINY_P ? 1 : 0; if (shiny) AU.play('shiny');
     const r = this.room, P = this.player; let x, z, k = 0; do { x = r.x + rand(-.85, .85) * r.w; z = r.z + rand(-.85, .85) * r.h; k++; } while (k < 40 && (sdBox(x, z, r) > -1.2 || hyp(x - P.x, z - P.z) < 3.6 || this.level.cols.some(c => hyp(c.x - x, c.z - z) < c.r + .7)));
-    if (o.boss) { x = r.x; z = r.z - r.h * .3; } const Q = o.boss ? null : ROLES[o.role || 'base'], el = o.role === 'elite', mon = genMon(sp, this.pow, { exact: 1, t: 'liscia', g: 0, m: o.boss ? SPECIES[sp].mv : Q.far ? SPECIES[sp].mv.filter(isFar).slice(0, 2) : undefined });
+    if (o.boss) { x = r.x; z = r.z - r.h * .3; } const Q = o.boss ? null : ROLES[o.role || 'base'], el = o.role === 'elite', mon = genMon(sp, this.pow, { exact: 1, t: 'liscia', g: shiny, m: o.boss ? SPECIES[sp].mv : Q.far ? SPECIES[sp].mv.filter(isFar).slice(0, 2) : undefined });
     const e = new Ent(mon, 1, o.boss ? { boss: 1, sc: 1.75, hp: this.endless ? 6.5 : 8 + this.world * .7, atk: .45 + foeAtk(this.lv, IN.touch), spd: .5, spawn: 1.1, moves: SPECIES[sp].mv } : { elite: el, sc: Q.sc, hp: Q.hp, atk: Q.atk * foeAtk(this.lv, IN.touch), spd: rand(...Q.spd), spawn: rand(.35, .5) }); e.role = Q; e.x = x; e.z = z; e.f = Math.atan2(P.x - x, P.z - z); e.rig.flat = 1; e.room = r; GFX.play.add(e.rig.obj); this.ents.push(e); FX.decal(1, x, z, 1.4 * e.sc, 1.4 * e.sc, EL[e.el].l, .5); return e;
   },
   // q = quanti nemici per tipo; i tiratori sono scelti tra le specie che hanno una mossa da lontano
@@ -131,6 +132,7 @@ const G = {
   },
   lose() { this.over = .001; this.won = false; AU.play('lose'); UI.banner(this.endless ? 'Fine della tempesta' : 'Squadra spianata', '', 2); },
   finish() {
+    for (const s of this.sheets) if (s.mon.g) this.loot.push(s.mon); // uno shiny battuto non si perde mai, nemmeno se il foglio è rimasto a terra
     const med = this.won ? 1 + (this.teamKo === 0 ? 1 : 0) + (this.time < 60 + 32 * this.level.rooms.length ? 1 : 0) : 0, got = this.loot.map(addMon), coins = Math.round(this.coins * (1 + (this.won ? .5 : 0))); SAVE.coins += coins;
     let first = false; if (this.won && !this.endless) { first = !SAVE.med[this.idx]; SAVE.med[this.idx] = Math.max(SAVE.med[this.idx] || 0, med); SAVE.open = Math.max(SAVE.open, this.idx + 1); } const rec = this.endless && this.wave - 1 > SAVE.best; if (rec) SAVE.best = this.wave - 1; for (const m of got) if (SAVE.team.length < 3) SAVE.team.push(m.id); persist();
     const R = { won: this.won, endless: this.endless, wave: this.wave - 1, rec, med, got, coins, kos: this.kos, combo: this.maxCombo, time: this.time, world: this.world, stage: this.stage, first }; this.end(); UI.result(R);
@@ -159,7 +161,7 @@ const G = {
     // nessun colpo a segno da un po': i nemici rimasti si ripiegano accanto al giocatore
     if (this.room && !this.over && !this.player.dead && this.cut <= 0 && (this.idle += dt) > 12) { this.idle = 0; const p = this.player; for (const e of this.foes(p)) if (!e.boss) { const a = rand(TAU); this.stopAct(e); e.x = lerp(p.x, this.room.x, .3) + Math.sin(a) * 2.6; e.z = lerp(p.z, this.room.z, .3) + Math.cos(a) * 2.6; L.constrain(e, e.r, e.room); e.spawn = e.spawn0 = .5; e.rig.flat = 1; FX.decal(1, e.x, e.z, 1.4, 1.4, EL[e.el].l, .5); } }
     this.attackers = 0; for (const e of this.ents) if (e.team === 1 && e.act && !e.dead && e.act.ph !== 'r') this.attackers++;
-    for (let i = this.ents.length - 1; i >= 0; i--) this.step(this.ents[i], dt, i); this.separate(); this.shots(dt); this.pickups(dt); L.update(dt); this.showLock(); this.camera(raw);
+    for (let i = this.ents.length - 1; i >= 0; i--) this.step(this.ents[i], dt, i); for (const e of this.ents) if (e.mon.g && e.team === 1 && !e.dead) FX.sparkle(e.x, e.y, e.z, e.r * 1.5, e.rig.h * e.sc, this.t); for (const s of this.sheets) if (s.mon.g) FX.sparkle(s.x, s.y - .5, s.z, .7, 1.1, this.t); this.separate(); this.shots(dt); this.pickups(dt); L.update(dt); this.showLock(); this.camera(raw);
     // freccia verso la prossima stanza
     const nx = !this.room && !this.over && L.rooms.find(r => !r.done); this.arrow.visible = !!nx; if (nx) { const p = this.player, h = L.halls[nx.i - 1], g = L.rooms[nx.i - 1].gates.slice(-1)[0], t = sdBox(p.x, p.z, h) < 0 || !g ? nx : hyp(g.x - p.x, g.z - p.z) < 1.5 ? nx : g, f = Math.atan2(t.x - p.x, t.z - p.z), k = 1.7 + Math.sin(this.t * 7) * .15; this.arrow.position.set(p.x + Math.sin(f) * k, .12, p.z + Math.cos(f) * k); this.arrow.rotation.y = f; }
     UI.hud();

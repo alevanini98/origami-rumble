@@ -295,10 +295,10 @@ const DRAW = {
   },
 };
 const GEO = {};
-function creatureGeo(id) {
-  if (GEO[id]) return GEO[id];
-  const F = new Fold(SP_IDS.indexOf(id) * 31 + 5), p = DRAW[id](F), g = F.build(true); g.computeBoundingBox();
+function creatureGeo(id, shiny) {
+  const key = id + (shiny ? '*' : ''); if (GEO[key]) return GEO[key];
+  const F = new Fold(SP_IDS.indexOf(id) * 31 + 5); if (shiny) F.map = SHINY[id].c; const p = DRAW[id](F), g = F.build(true); g.computeBoundingBox();
   const piv = Array.from({ length: BN }, () => null); for (const k in p) piv[B[k]] = p[k];
   piv[0] = [0, 0, 0]; for (let i = 1; i < BN; i++) if (!piv[i]) piv[i] = piv[PARENT[i]];
-  return GEO[id] = { g, piv, h: g.boundingBox.max.y };
+  return GEO[key] = { g, piv, h: g.boundingBox.max.y };
 }

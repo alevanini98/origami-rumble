@@ -13,7 +13,7 @@ const persist = () => { try { localStorage.setItem(SKEY, JSON.stringify(SAVE)); 
 function genMon(sp, pow, o = {}) {
   const S = SPECIES[sp], mv = [...S.mv].sort(() => Math.random() - .5).slice(0, 2); const tr = Object.keys(TRAITS), quick = q => MOVES[q].cd < .5; if (!mv.some(quick)) { const f = S.mv.filter(quick); if (f.length) mv[1] = pick(f); } // sempre una mossa pronta, se la specie ne ha
  
-  return { id: 0, sp, p: Math.max(10, Math.round(pow * (o.exact ? 1 : rand(.88, 1.16)))), m: o.m || mv, t: o.t || (Math.random() < .5 ? 'liscia' : pick(tr)), g: o.g !== undefined ? o.g : Math.random() < .025 ? 1 : 0 };
+  return { id: 0, sp, p: Math.max(10, Math.round(pow * (o.exact ? 1 : rand(.88, 1.16)))), m: o.m || mv, t: o.t || (Math.random() < .5 ? 'liscia' : pick(tr)), g: o.g ? 1 : 0 };
 }
 const addMon = m => { m.id = SAVE.nid++; SAVE.box.push(m); SAVE.seen[m.sp] = (SAVE.seen[m.sp] || 0) + 1; return m; };
 const monHp = m => Math.round(SPECIES[m.sp].hp * m.p * (m.t === 'cartoncino' ? 1.25 : 1) * (m.g ? 1.1 : 1));

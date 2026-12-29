@@ -8,14 +8,14 @@ const _cc = new Map();
 const col = h => { let c = _cc.get(h); if (!c) _cc.set(h, c = new THREE.Color(h)); return c; };
 
 class Fold {
-  constructor(seed = 7) { this.p = []; this.c = []; this.b = []; this.e = []; this.bone = 0; this.rnd = seeded(seed); this.m = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.jit = .09; }
+  constructor(seed = 7) { this.p = []; this.c = []; this.b = []; this.e = []; this.bone = 0; this.rnd = seeded(seed); this.m = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.jit = .09; this.map = null; }
   on(b) { this.bone = b; return this; }
   at(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) {
     this.m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(s, s, s)); return this;
   }
   // h0..h2 = 1 nasconde la piega opposta a quel vertice
   tri(a, b, c, color, h0 = 0, h1 = 0, h2 = 0) {
-    const k = 1 - this.jit + this.rnd() * this.jit * 1.5, C = col(color);
+    const k = 1 - this.jit + this.rnd() * this.jit * 1.5, C = col(this.map && this.map[color] || color);
     [a, b, c].forEach((q, i) => {
       this.v.set(q[0], q[1], q[2]).applyMatrix4(this.m); this.p.push(this.v.x, this.v.y, this.v.z);
       this.c.push(C.r * k, C.g * k, C.b * k); this.b.push(this.bone);
@@ -89,14 +89,14 @@ const SWAY_GLSL = `
   gw.xz += gd/(gl+.01)*push*.9; gw.y -= push*.35; transformed += transpose(mat3(instanceMatrix))*gw;`;
 function paperMat({ pop = 0, sway = 0, crease = .3, basic = 0 } = {}) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
-  m.u = { uFlash: { value: 0 }, uFlashC: { value: new THREE.Color('#ffffff') }, uGold: { value: 0 }, uCrease: { value: crease } };
+  m.u = { uFlash: { value: 0 }, uFlashC: { value: new THREE.Color('#ffffff') }, uShine: { value: 0 }, uCrease: { value: crease } };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, m.u, SHARED);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 bary; varying vec3 vBary; varying vec3 vPp; uniform vec3 uFocus; uniform vec2 uPop; uniform float uTime;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBary=bary; vPp=position;' + (pop ? POP_GLSL : '') + (sway ? SWAY_GLSL : ''));
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBary; varying vec3 vPp; uniform float uFlash,uGold,uCrease,uTime; uniform vec3 uFlashC;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBary; varying vec3 vPp; uniform float uFlash,uShine,uCrease,uTime; uniform vec3 uFlashC;')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        if(uGold>0.){ float lum=dot(diffuseColor.rgb,vec3(.3,.6,.1)); vec3 gg=mix(vec3(.55,.22,.02),vec3(1.,.82,.3),smoothstep(.0,.6,lum)); gg+=pow(max(0.,sin(vPp.x*3.+vPp.y*4.-uTime*3.)),12.)*.5; diffuseColor.rgb=mix(diffuseColor.rgb,gg,uGold); }
+        diffuseColor.rgb+=uShine*pow(max(0.,sin(vPp.x*3.+vPp.y*4.-uTime*3.)),14.)*.45;
         vec3 bd=fwidth(vBary)+1e-5; vec3 ba=smoothstep(vec3(0.),bd*1.5,vBary); float be=min(min(ba.x,ba.y),ba.z);
         float gr=fract(sin(dot(floor(vPp.xy*46.)+floor(vPp.z*46.),vec2(12.9898,78.233)))*43758.5453);
         diffuseColor.rgb*=.965+.07*gr; diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(1.),uCrease),diffuseColor.rgb,be);`)

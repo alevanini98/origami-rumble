@@ -81,6 +81,30 @@ const SPECIES = {
   axolotto:     { n: 'Axolotto', el: 'marea', plan: 'quad', hp: 1.05, atk: 1, spd: 1.05, r: .5, mv: ['gocciolone', 'pennino', 'getto', 'macchia'], d: 'Sorride sempre. Se si strappa un angolo, il giorno dopo è di nuovo intero.' },
   polpalazzo:   { n: 'Polpalazzo', el: 'marea', plan: 'octo', boss: 1, hp: 1.3, atk: 1.2, spd: .9, r: .78, mv: ['risacca', 'macchia', 'getto', 'gocciolone'], d: 'Otto piani, otto braccia, nessun ascensore. L\'affitto si paga in conchiglie.' },
 };
+// Shiny: rari, ogni specie ha il suo colore. n = nome della variante, c = colore normale → colore shiny
+const SHINY_P = 1 / 250;
+const SHINY = {
+  riccendino: { n: 'Fiamma blu', c: { '#8d3b22': '#173a78', '#c5452b': '#1d58b0', '#d9532f': '#2f7ad6', '#e2683a': '#5aa5f0', '#ffe3b8': '#dff1ff', '#ffe9bf': '#eef6ff', '#e8331f': '#27d3f5' } },
+  scorbrace: { n: 'Veleno', c: { '#7e2333': '#0f4a3c', '#a22f38': '#15705a', '#c63f35': '#1f9a74', '#e25736': '#3cc48e', '#5a1826': '#0a332b', '#ffb04a': '#c9f26a', '#ff8a2b': '#8fe03a', '#ffd44a': '#e6ff8a', '#ffd76b': '#f3ff9c' } },
+  tostoro: { n: 'Pane al matcha', c: { '#a85a24': '#5f7d2c', '#5b2f16': '#374a1c', '#b8692b': '#6d8f33', '#c47a35': '#86a944', '#ffe6ae': '#e4efb4', '#c9762f': '#86a944', '#ffd3a0': '#f3f7d2', '#ffd84a': '#ff9fb5', '#f0522d': '#e2557d' } },
+  fornalce: { n: 'Forno di ghiaccio', c: { '#4e2a30': '#3b5a7a', '#221a22': '#1f3145', '#6e2c34': '#a9cbe2', '#8a3438': '#cfe6f4', '#74303a': '#b7d6ea', '#2a1c22': '#16304a', '#ffb02e': '#35b6f2', '#fff0a0': '#d4fbff', '#ff8a2b': '#4cc4f5', '#a8423c': '#dceefa', '#e0a274': '#ffffff', '#ffd44a': '#a5efff', '#ffd76b': '#a5efff' } },
+  cavolpe: { n: 'Cavolo rosso', c: { '#58b35a': '#7d2a6b', '#8fd069': '#a8458f', '#d6eda0': '#e7a8d2', '#e8f3c8': '#f6dcee', '#2d7a45': '#4d1846' } },
+  lattugufo: { n: 'Radicchio', c: { '#3f9c52': '#8c1d33', '#7cc65a': '#bf3047', '#c9e88a': '#f3c3c4', '#f2a03d': '#f7e3c0' } },
+  ranocciola: { n: 'Rana dorata', c: { '#a9683a': '#3a3442', '#8a4f2a': '#2b2633', '#6d3c1e': '#1c1822', '#6fbf4d': '#f08a1d', '#a8dc6e': '#ffb937', '#5a7d36': '#8a5a2a' } },
+  rinocerro: { n: 'Ciliegio in fiore', c: { '#8b6a4a': '#6d5a62', '#6b4c34': '#4e3f48', '#9a7753': '#83707a', '#b8926a': '#a08d95', '#4b9c4c': '#e8739f', '#86c654': '#f79fbe', '#c3dd62': '#ffd0de', '#d9c79c': '#ead9dc', '#f3ddb0': '#fbeef0' } },
+  granitasso: { n: 'Malachite', c: { '#7f7b80': '#12806f', '#a5a0a0': '#2fae95', '#5b565f': '#0b5449', '#e9dfcc': '#bfeedd', '#c5bfba': '#7fd6bf' } },
+  ghiaiandaia: { n: 'Ametista', c: { '#c9976a': '#8a63d2', '#e3bb8d': '#c3a6f2', '#3f7fc4': '#ffb52e', '#7a5a48': '#5d3da6', '#5b4d50': '#43307a', '#4c4550': '#43307a', '#8f8a8c': '#e6d6ff' } },
+  marmotto: { n: 'Statua di bronzo', c: { '#efeae2': '#b5793a', '#cfc8c4': '#8d5a2a', '#8d8794': '#3fa78e', '#d9a441': '#5fd0b2', '#fffdf6': '#f6e3bd' } },
+  gorillavagna: { n: 'Lavagna bianca', c: { '#3c4a52': '#dfe5ea', '#56656c': '#f5f8fa', '#2a343c': '#b3bfc8', '#c98a4b': '#8b98a3', '#1f4a3d': '#ffffff', '#ffffff': '#1f62d8', '#9caab0': '#f2b8a8', '#ffe9a8': '#cfe8ff', '#e9e4d6': '#f2b8a8' } },
+  zanzarco: { n: 'Verde al neon', c: { '#ffd22e': '#7cf02c', '#ffe574': '#c6ff7a', '#3b3148': '#17332b', '#d8fbff': '#ffd3e2', '#7ff0ff': '#ff4f9a', '#e6fbff': '#e3ffd6', '#b9ecfa': '#b8f5a0' } },
+  lampadillo: { n: 'Camera oscura', c: { '#3d4155': '#1c1320', '#646a80': '#3a2233', '#8a8fa3': '#573247', '#b4b8c8': '#7d4a5e', '#d5d8e2': '#b0708a', '#ffcf3a': '#ff2f3d', '#ffe684': '#ff7a74', '#fffbe0': '#ffd9d2' } },
+  cavalletrico: { n: 'Corrente azzurra', c: { '#d8cf2e': '#12a5c4', '#f3e95a': '#5cdcf0', '#6f7a1f': '#0d5670', '#5b4a9e': '#f2662b', '#fff7c4': '#d9fbff' } },
+  giraffulmine: { n: 'Notte di tempesta', c: { '#ffc928': '#3a2f86', '#ffe372': '#6256bd', '#5a3f9e': '#ffd83d', '#37286b': '#191445', '#8ff2ff': '#fff27a' } },
+  granchiostro: { n: 'Inchiostro rosso', c: { '#2a6fc9': '#c92238', '#5aa7ea': '#f0586a', '#1b2c5e': '#5e0f20', '#e9b44c': '#b9c4d0', '#f7d98a': '#e6edf4' } },
+  barcigno: { n: 'Cigno nero', c: { '#ffffff': '#2c2a36', '#dcecf8': '#45414f', '#2f7fd6': '#c8213a', '#f0603c': '#e8283c', '#f2a03d': '#ff4d4d', '#a8703f': '#d9a441' } },
+  axolotto: { n: 'Axolotl rosa', c: { '#4aa5e8': '#f7a8bd', '#8fd3f5': '#ffd9e0', '#ff7f9c': '#c42a6a', '#ffb3c0': '#e8609a' } },
+  polpalazzo: { n: 'Palazzo al tramonto', c: { '#2d5fb8': '#c4552f', '#5b93e0': '#ef8a56', '#ff8f5e': '#2f9c93', '#1b2c5e': '#6b2418' } },
+};
 const SP_IDS = Object.keys(SPECIES);
 
 const WORLDS = [

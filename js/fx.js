@@ -47,6 +47,8 @@ const FX = {
   quad(x, y, z, ox, oy, w, h, c, a, g) { const i = this.tn; if (i >= this.cap) return; this.tn++; this.tp.setXYZ(i, x, y, z); this.to.setXYZW(i, ox, oy, w, h); this.tc.setXYZW(i, c.r, c.g, c.b, a); this.tg.setX(i, g); },
   bar(x, y, z, f, w, c) { this.quad(x, y, z, 0, 0, w + .1, .2, _ink, .85, -1); this.quad(x, y, z, -w * (1 - f) / 2, 0, w * f, .11, c, 1, -1); },
   num(x, y, z, v, kind = '') { if (this.nums.length > 60) this.nums.shift(); this.nums.push({ x: x + rand(-.25, .25), y, z, s: String(v) + (kind === 'crit' ? '!' : ''), t: 0, k: kind, vx: rand(-.7, .7) }); },
+  // stelline che si accendono e si spengono attorno a uno shiny
+  sparkle(x, y, z, r, h, t) { for (let i = 0; i < 5; i++) { const q = t * .8 + i * .2, k = Math.floor(q), f = q - k, a = i * 2.4 + k * 1.9, s = Math.sin(f * Math.PI) * .46; this.quad(x + Math.sin(a) * r, y + h * (.15 + ((i * .37 + k * .61) % 1) * .95), z + Math.cos(a) * r, 0, 0, s, s, i % 2 ? _spk[0] : _spk[1], 1, 14); } },
   confetti(x, y, z, colors, n = 10, sp = 5, size = .16) {
     for (let i = 0; i < n; i++) { if (this.conf.length >= 420) this.conf.shift(); const a = rand(TAU), v = rand(.3, 1) * sp; this.conf.push({ x, y, z, vx: Math.sin(a) * v, vy: rand(.3, 1) * sp * .9, vz: Math.cos(a) * v, r: rand(TAU), rv: rand(-14, 14), q: rand(TAU), s: size * rand(.6, 1.3), l: rand(.5, 1.1), c: col(pick(colors)) }); }
   },
@@ -68,5 +70,5 @@ const FX = {
   flushI(I, n) { I.count = n; I.visible = n > 0; if (n) { I.instanceMatrix.needsUpdate = true; I.instanceColor.needsUpdate = true; } },
   clear() { this.conf.length = this.stars.length = this.glues.length = this.shots.length = this.nums.length = 0; this.decals.forEach(d => { d.live = 0; d.o.visible = false; }); },
 };
-const _ink = new THREE.Color(.1, .08, .16), _raw = (r, g, b) => new THREE.Color(r, g, b), _nc = { '': _raw(1, 1, 1), crit: _raw(1, .85, .2), sup: _raw(1, .6, .25), low: _raw(.75, .78, .85), hurt: _raw(1, .35, .35), heal: _raw(.5, 1, .6) };
+const _ink = new THREE.Color(.1, .08, .16), _raw = (r, g, b) => new THREE.Color(r, g, b), _spk = [_raw(1, .9, .35), _raw(1, 1, 1)], _nc = { '': _raw(1, 1, 1), crit: _raw(1, .85, .2), sup: _raw(1, .6, .25), low: _raw(.75, .78, .85), hurt: _raw(1, .35, .35), heal: _raw(.5, 1, .6) };
 const _hpc = { e: _raw(1, .42, .3), p: _raw(.35, .9, .55), b: _raw(1, .8, .25) };
