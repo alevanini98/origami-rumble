@@ -1,0 +1,13 @@
+{
+  "name": "origami-rumble",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.js . 8123",
+    "build": "node tools/build.js",
+    "icons": "node tools/icons.js",
+    "test": "node tools/build.js && node test/run.js"
+  },
+  "devDependencies": { "playwright-core": "^1.55.0" }
+}

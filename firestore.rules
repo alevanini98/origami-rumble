@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ogni giocatore legge e scrive soltanto la propria partita
+    match /partite/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['v', 'stamp', 'data'])
+        && request.resource.data.keys().hasAll(['v', 'stamp', 'data'])
+        && request.resource.data.v == 1
+        && request.resource.data.stamp is string && request.resource.data.stamp.size() < 60
+        && (request.resource.data.data == null || (request.resource.data.data is string && request.resource.data.data.size() < 240000));
+    }
+  }
+}
