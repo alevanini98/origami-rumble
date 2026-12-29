@@ -12,6 +12,7 @@ const card = (m, x = '') => { const k = SAVE.team.indexOf(m.id); return `<button
 const UI = {
   cur: '', stack: [], sel: 0, sort: 'p',
   init() {
+    addEventListener('resize', () => { if (this.cur === 'ruota' && innerWidth > innerHeight) this.act('ruota'); });
     $('pz').innerHTML = IC.pause; $('pz').onclick = () => this.pause(); $('bD').innerHTML = IC.dodge + '<kbd>Spazio</kbd>'; $('bR').innerHTML = '<em></em>' + IC.rally + '<kbd>R</kbd>';
     $('ui').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { AU.start(); AU.play(b.dataset.s || 'ui'); this.act(b.dataset.a, b.dataset.v); return; } const c = e.target.closest('.cd'); if (c && this.cur === 'album') { AU.play('ui'); this.sel = +c.dataset.m; this.album(true); } });
   },
@@ -19,22 +20,31 @@ const UI = {
   show(name, html) { this.cur = name; $('ui').innerHTML = html || ''; $('hud').hidden = !G.on; },
   wipe(f) { if (this.busy) return; this.busy = 1; const w = $('wipe'); w.classList.add('on'); AU.play('fold'); setTimeout(() => { f(); setTimeout(() => { w.classList.remove('on'); this.busy = 0; }, 90); }, 360); },
   act(a, v) {
-    const go = f => this.wipe(f);
+    const go = f => this.wipe(f), begin = f => this.orient(() => go(f));
     ({
       play: () => SAVE.box.length ? go(() => this.map()) : this.starter(), title: () => go(() => this.title()), map: () => go(() => this.map()), album: () => go(() => { this.sel = SAVE.team[0]; this.album(); }), opts: () => this.opts(),
-      start: () => { const m = addMon(genMon(v, 100, { exact: 1, t: 'cartoncino', g: 0, m: SPECIES[v].mv.slice(0, 2) })); SAVE.team = [m.id]; persist(); go(() => G.begin(0, 0) || this.show('')); },
-      stage: () => { const i = +v; go(() => { this.show(''); G.begin(i / 3 | 0, i % 3); $('hud').hidden = false; }); }, storm: () => go(() => { this.show(''); G.begin(Math.random() * 5 | 0, 0, true); $('hud').hidden = false; }),
+      start: () => { const m = addMon(genMon(v, 100, { exact: 1, t: 'cartoncino', g: 0, m: SPECIES[v].mv.slice(0, 2) })); SAVE.team = [m.id]; persist(); begin(() => G.begin(0, 0) || this.show('')); },
+      stage: () => { const i = +v; begin(() => { this.show(''); G.begin(i / 3 | 0, i % 3); $('hud').hidden = false; }); }, storm: () => begin(() => { this.show(''); G.begin(Math.random() * 5 | 0, 0, true); $('hud').hidden = false; }),
       resume: () => { G.paused = false; IN.reset(); this.show(''); }, quit: () => go(() => { G.end(); this.map(); }), retry: () => go(() => { this.show(''); G.begin(G.world, G.stage, G.endless); $('hud').hidden = false; }),
       tog: () => { SAVE.opt[v] = SAVE.opt[v] ? 0 : 1; persist(); AU.volumes(); this.opts(); }, closeo: () => { if (G.on) this.pause(); else this.title(); }, full: () => { try { const d = document; if (d.fullscreenElement) d.exitFullscreen(); else d.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); } catch (e) { } },
       sort: () => { this.sort = v; this.album(true); }, team: () => this.toTeam(), lucida: () => this.lucida(), nuova: () => this.newMove(), ricicla: () => this.recycle(), reset: async () => { if (this.sure !== 1 && this.sure !== 3) { this.sure = 1; this.opts(); return; } if (CLOUD.remote !== undefined) { this.sure = 2; this.opts(); if (!await CLOUD.push(true)) { this.sure = 3; if (this.cur === 'opts') this.opts(); return; } } loadSave(null); try { localStorage.removeItem(SKEY); } catch (e) { } CLOUD.last = CLOUD.pack(); this.title(); },
       login: () => CLOUD.login(), logout: () => CLOUD.logout(), install: () => PWA.install(), export: () => this.exportSave(), import: () => this.pickSave(), doimport: () => { this.useSave(this.inc); this.title(); },
+      ruota: () => { const f = this.then; this.then = null; if (f) f(); },
       mine: () => { CLOUD.mine(); this.title(); }, theirs: () => CLOUD.theirs(),
     }[a] || (() => { }))();
   },
   title() {
     AU.setSong('menu'); GFX.showTitle(); this.sure = 0; const look = CLOUD.state === 'cerca' && !SAVE.box.length;
     this.show('title', `<section id="sTitle"><div><h1 aria-label="Origami Rumble">${['Origami', 'Rumble'].map((w, k) => `<b aria-hidden="true">${[...w].map((c, i) => `<span style="animation-delay:${(i + k * 7) * .045}s">${c}</span>`).join('')}</b>`).join('')}</h1><p>Piega. Schiera. Spiana tutti.</p></div>
-      <div class="row in"><button class="btn big y" data-a="play" ${look ? 'disabled' : ''}>${look ? 'Cerco…' : SAVE.box.length ? 'Continua' : 'Gioca'}</button><button class="ic" data-a="opts" aria-label="Opzioni">${IC.gear}</button><button class="ic" data-a="full" aria-label="Schermo intero">${IC.full}</button></div><div class="foot2">${PWA.can() ? '<button class="btn sm" data-a="install">Installa il gioco</button>' : ''}${CLOUD.state === 'fuori' ? '<button class="btn sm" data-a="login">Accedi con Google</button>' : ''}<p class="sync">${CLOUD.label()}</p></div></section>`); CLOUD.check();
+      <div class="row in"><button class="btn big y" data-a="play" ${look ? 'disabled' : ''}>${look ? 'Cerco…' : SAVE.box.length ? 'Continua' : 'Gioca'}</button><button class="ic" data-a="opts" aria-label="Opzioni">${IC.gear}</button><button class="ic" data-a="full" aria-label="Schermo intero">${IC.full}</button></div><div class="foot2">${PWA.can() ? '<button class="btn sm" data-a="install">Installa il gioco</button>' : ''}${CLOUD.state === 'fuori' ? '<button class="btn sm" data-a="login">Accedi con Google</button>' : ''}<p class="sync">${CLOUD.label()}</p></div>
+      <p class="dev"><b>Versione in sviluppo.</b> Potresti trovare errori, la difficoltà è ancora da bilanciare e i progressi potrebbero andare persi.</p></section>`); CLOUD.check();
+  },
+  // vero solo la prima volta su questo dispositivo
+  once(k) { const K = 'origamischia-visto'; let v = {}; try { v = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { } if (v[k]) return false; v[k] = 1; try { localStorage.setItem(K, JSON.stringify(v)); } catch (e) { } return true; },
+  // in verticale si può giocare, ma una volta sola si consiglia di girare il telefono
+  orient(f) {
+    if (!IN.touch || innerWidth >= innerHeight || !this.once('ruota')) { f(); return; } this.then = f;
+    this.show('ruota', `<section class="mod"><div class="card in"><h2>Si gioca meglio in orizzontale</h2><p>Gira il telefono per vedere più spazio attorno a te. Se preferisci, puoi giocare anche in verticale.</p><div class="row"><button class="btn r" data-a="ruota">Continua</button></div></div></section>`);
   },
   starter() { this.show('starter', `<section class="mod"><div class="card in"><h2>Scegli il primo foglio</h2><div class="pick">${['cavolpe', 'axolotto', 'riccendino'].map(s => { const S = SPECIES[s]; return `<button data-a="start" data-v="${s}" data-s="sheet" style="--c:${EL[S.el].c}"><img src="${thumb(s)}" alt=""><b>${S.n}</b>${S.d}</button>`; }).join('')}</div></div></section>`); },
   medals(n) { return [0, 1, 2].map(i => SV('<path d="M12 1l3.200 7.200 7.800.8-5.900 5.200L18.800 22 12 18l-6.800 4 1.700-7.800L1 9l7.800-.8z"/>', i < n ? 'class="y"' : '')).join(''); },
@@ -101,14 +111,14 @@ const UI = {
       <div class="row">${nx && nx < STAGES ? `<button class="btn r" data-a="stage" data-v="${nx}">Avanti</button>` : `<button class="btn r" data-a="retry">Riprova</button>`}<button class="btn t" data-a="album">Album</button><button class="btn" style="background:#2a21401f" data-a="map">Mappa</button></div></div></section>`);
   },
   // ---- HUD
-  hudInit() { this.L = {}; $('hud').hidden = false; $('boss').hidden = true; $('hint').classList.remove('on'); $('path').innerHTML = G.endless ? '<b id="wv"></b>' : G.level.rooms.slice(1).map(r => `<i class="${r.type === 'boss' ? 'b' : ''}"></i>`).join('');
+  hudInit() { this.L = {}; $('hud').hidden = false; $('boss').hidden = true; $('hint').classList.remove('on'); $('rl').classList.remove('on'); $('got').innerHTML = ''; $('path').innerHTML = G.endless ? '<b id="wv"></b>' : G.level.rooms.slice(1).map(r => `<i class="${r.type === 'boss' ? 'b' : ''}"></i>`).join('');
     $('team').innerHTML = G.team.map((T, i) => `<button class="tm" style="border-bottom:0" aria-label="${SPECIES[T.mon.sp].n}"><img src="${thumb(T.mon.sp, T.mon.g)}" alt=""><i><u></u></i></button>`).join(''); [...$('team').children].forEach((b, i) => b.addEventListener('pointerdown', e => { e.preventDefault(); IN.tap['s' + i] = 1; })); this.team(); },
   team() { const c = $('team').children; if (!c.length) return; G.team.forEach((T, i) => { const b = c[i], f = T.hp / T.max; b.className = 'tm' + (i === G.ti ? ' on' : '') + (T.hp <= 0 ? ' ko' : f < .3 ? ' lo' : ''); b.querySelector('u').style.transform = `scaleX(${Math.max(0, f)})`; });
     const T = G.team[G.ti]; if (T) ['bA', 'bB'].forEach((id, i) => { const m = MOVES[T.mon.m[i]], b = $(id), k = T.mon.id + '-' + T.mon.m[i]; if (b.dataset.k === k) return; b.dataset.k = k; b.style.setProperty('--c', EL[m.el].c); b.innerHTML = `<em></em>${IC[m.k]}<kbd>${i ? 'K' : 'J'}</kbd>`; }); },
   hud() {
     const L = this.L, set = (k, v, f) => { if (L[k] !== v) { L[k] = v; f(v); } }, T = G.team[G.ti];
     set('c', G.coins, v => $('cn').innerHTML = IC.star.replace('fill="currentColor"', 'fill="#ffd23f"') + v); if (T) [0, 1].forEach(i => { const cd = MOVES[T.mon.m[i]].cd; set('d' + i, cd ? Math.ceil(T.cds[i] / cd * 20) / 20 : 0, v => { const e = $(i ? 'bB' : 'bA').firstChild; e.style.transform = `scaleY(${Math.min(1, v)})`; }); });
-    set('g', Math.floor(G.gauge / 2) * 2, v => { $('bR').firstChild.style.transform = `scaleY(${v / 100})`; $('bR').classList.toggle('full', v >= 100); if (v >= 100 && !this.rh) { this.rh = 1; this.hint(IN.touch ? 'Raduno pronto: tocca il pulsante giallo' : 'Raduno pronto: premi R'); } });
+    set('g', Math.floor(G.gauge / 2) * 2, v => { $('bR').firstChild.style.transform = `scaleY(${v / 100})`; $('bR').classList.toggle('full', v >= 100); const l = $('rl'); clearTimeout(this.rt); l.classList.toggle('on', v >= 100); if (v >= 100) { this.rt = setTimeout(() => l.classList.remove('on'), 2200); if (SAVE.open < 2 && this.once('raduno')) this.hint(IN.touch ? 'Raduno: tocca il pulsante giallo e la squadra combatte con te' : 'Raduno: premi R e la squadra combatte con te'); } });
     set('k', G.combo, v => { const c = $('combo'); c.classList.toggle('on', v > 2); if (v > 2) { const b = $('cb'); b.textContent = v; b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); } });
     if (G.endless) set('w', G.wave, v => $('wv').textContent = v ? 'Ondata ' + v : ''); else set('r', G.level.rooms.map(r => r.done ? 1 : r === G.room ? 2 : 0).join(''), v => [...$('path').children].forEach((e, i) => { e.classList.toggle('ok', v[i + 1] === '1'); e.classList.toggle('now', v[i + 1] === '2'); }));
     if (G.bossE) set('b', Math.ceil(G.bossE.hp / G.bossE.maxHp * 200), v => $('bh').style.transform = `scaleX(${v / 200})`);
@@ -117,6 +127,7 @@ const UI = {
   boss(b) { $('boss').hidden = !b; if (b) { $('bn').textContent = b.sp.n; this.L.b = -1; } },
   hurt() { const h = $('hurt'); h.classList.remove('on'); void h.offsetWidth; h.classList.add('on'); },
   banner(a, b = '', t = 1.6) { const e = $('ban'); e.children[0].textContent = a; e.children[1].textContent = b; e.style.setProperty('--t', t + 's'); e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); },
-  toast(m) { const t = $('toast'); t.innerHTML = `<img src="${thumb(m.sp, m.g)}" alt=""><span><b>${SPECIES[m.sp].n}</b>Forza ${m.p}, foglio raccolto</span>`; t.classList.add('on'); clearTimeout(this.tt); this.tt = setTimeout(() => t.classList.remove('on'), 2300); },
+  // foglio raccolto: solo l'icona, in alto a destra. Le precedenti restano in fila, più piccole
+  toast(m) { const g = $('got'), n = SPECIES[m.sp].n, e = document.createElement('i'); e.style.setProperty('--c', EL[SPECIES[m.sp].el].c); e.innerHTML = `<img src="${thumb(m.sp, m.g)}" alt="${n} raccolto">`; [...g.children].forEach(o => o.classList.remove('new')); e.className = 'new'; g.append(e); setTimeout(() => e.classList.remove('new'), 2300); },
   hint(s) { const h = $('hint'); h.textContent = s; h.classList.add('on'); clearTimeout(this.ht); this.ht = setTimeout(() => h.classList.remove('on'), 6500); },
 };
