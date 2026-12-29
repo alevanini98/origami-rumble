@@ -107,7 +107,7 @@ const G = {
   heal(f) { const T = this.team[this.ti], v = Math.round(T.max * f); if (T.hp <= 0) return; T.hp = this.player.hp = Math.min(T.max, T.hp + v); FX.num(this.player.x, 1.7, this.player.z, '+' + v, 'heal'); UI.team(); },
   rally() {
     if (this.gauge < 100 || this.over || this.player.dead) return; this.gauge = 0; const P = this.player; AU.play('rally'); this.slow = .35; this.addShake(.4); FX.decal(1, P.x, P.z, 7, 7, '#ffe27a', .6); FX.confetti(P.x, 1, P.z, ELS.map(e => EL[e].c), 60, 10, .22); this.heal(.2);
-    this.area(P, P.x, P.z, 5.5, { pw: 22, el: 'carta', kb: 14 }, { hit: new Set() }); this.team.forEach((T, i) => { if (i === this.ti) return; const e = new Ent(T.mon, 0, { ally: 1, life: 11, atk: .7, spawn: .35 }); e.x = P.x + (i % 2 ? 1.6 : -1.6); e.z = P.z + .6; e.inv = 99; e.rig.flat = 1; GFX.play.add(e.rig.obj); this.ents.push(e); }); UI.banner('Raduno!', '', 1);
+    this.area(P, P.x, P.z, 5.5, { pw: 22, el: 'carta', kb: 14 }, { hit: new Set() }); this.team.forEach((T, i) => { if (i === this.ti) return; const e = new Ent(T.mon, 0, { ally: 1, life: 11, atk: .7, spawn: .35 }); e.x = P.x + (i % 2 ? 1.6 : -1.6); e.z = P.z + .6; e.inv = 99; e.rig.flat = 1; GFX.play.add(e.rig.obj); this.ents.push(e); });
   },
   // --- ondate
   spawnFoe(sp, o = {}) {
