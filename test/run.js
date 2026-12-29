@@ -92,6 +92,14 @@ const PARTI = {
     }, fix); const a = await run(false), b = await run(true); check('incastro tra arredi: ora si libera', a < .5 && b > 1.5, `spostamento prima ${a}, dopo ${b}`); await ctx.close();
   },
 };
+PARTI.bilanciamento = async check => {
+  const { ctx, page, errors } = await open(), R = await page.evaluate(() => {
+    GFX.hide(); loadSave(null); for (const s of ['cavolpe', 'axolotto', 'marmotto']) SAVE.team.push(addMon(genMon(s, 900, { exact: 1 })).id); const M = Object.values(MOVES), o = { ruoli: M.every(m => m.s) && new Set(M.map(m => m.s)).size === M.length, ripetute: 0, presto: 0, vuote: 0, lontano: 0, tipi: new Set() };
+    for (let i = 0; i < 15; i++) { G.begin(i / 3 | 0, i % 3); G.room = G.level.rooms[1]; let last = ''; for (let k = 0; k < 40; k++) { G.queue = []; G.nextGroup(); const g = G.lastG; o.tipi.add(g); if (g === last) o.ripetute++; if (GROUPS[g].da > i) o.presto++; if (!G.queue.length || G.queue.some(q => !SPECIES[q.sp])) o.vuote++; last = g; for (const q of G.queue) if (q.role === 'tiratore' && k < 6) { const e = G.spawnFoe(q.sp, { role: q.role }); if (!e.moves.length || !e.moves.every(isFar)) o.lontano++; } } G.end(); }
+    o.tipi = o.tipi.size; o.pc = [0, 2, 14].map(L => +foeAtk(L, false).toFixed(2)); o.tel = [0, 2, 14].map(L => +foeAtk(L, true).toFixed(2)); return o;
+  });
+  check('ogni mossa ha un ruolo diverso', R.ruoli); check('mai due ondate uguali di fila', !R.ripetute && R.tipi === 5, `${R.tipi} tipi`); check('tipi difficili solo più avanti', !R.presto); check('ondate mai vuote', !R.vuote); check('i tiratori colpiscono da lontano', !R.lontano); check('pericolo: inizio uguale, poi più dolce sul telefono', R.pc[0] === R.tel[0] && R.pc[1] === R.tel[1] && R.pc[2] > R.tel[2], `PC ${R.pc}, telefono ${R.tel}`); check('nessun errore', !errors.length, errors); await ctx.close();
+};
 const N = +process.env.GIRI || 4, sim = (k, f) => async check => { const { ctx, page, errors } = await open(); await page.evaluate(() => GFX.hide()); for (const s of ['sim', 'passaggi']) await page.addScriptTag({ path: path.join(ROOT, 'test', s + '.js') }); await f(page, check, k); check('nessun errore', !errors.length, errors); await ctx.close(); };
 const play = (page, w, s, e, pow) => page.evaluate(([w, s, e, pow]) => { loadSave(null); for (let i = 0; i < 3; i++) SAVE.team.push(addMon(genMon(pick(SP_IDS), pow * 1.25, { exact: 1 })).id); try { return simStage(w, s, e, e ? 1200 : 400); } catch (x) { return { err: x.message }; } }, [w, s, e, pow]);
 for (let k = 1; k <= N; k++) PARTI['partite' + k] = sim(k, async (page, check) => { let won = 0, lost = 0; const odd = []; for (let i = 0; i < 15; i++) { const r = await play(page, i / 3 | 0, i % 3, false, 100 * 1.17 ** i); if (r.err || r.timeout) odd.push({ livello: i + 1, ...r }); else r.won ? won++ : lost++; } check('15 livelli senza blocchi', !odd.length, `vinti ${won}, persi ${lost}${odd.length ? ' ' + JSON.stringify(odd) : ''}`); });

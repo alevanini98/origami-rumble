@@ -15,33 +15,37 @@ function elMult(a, d) {
   return (i + 1) % 5 === j ? 1.6 : (j + 1) % 5 === i ? 0.65 : 1;
 }
 
-// k = tipo di azione. w/a/r = carica, colpo, recupero in secondi. cd = attesa aggiuntiva.
+// k = tipo di azione, s = ruolo mostrato nell'album. w/a/r = carica, colpo, recupero in secondi. cd = attesa aggiuntiva.
+// Ogni mossa ha un ruolo: rapida o pesante, da vicino o da lontano, su uno o su molti. Si misurano con MOSSE=1 node test/misura.js
 const MOVES = {
-  ceffone:   { n: 'Ceffone di carta', el: 'carta', k: 'slash', pw: 10, w: .09, a: .1, r: .13, cd: 0, rng: 1.9, ang: 1.1, an: 'bite', kb: 5 },
-  testata:   { n: 'Testata', el: 'carta', k: 'dash', pw: 14, w: .12, a: .22, r: .14, cd: .5, v: 17, rad: .45, an: 'ram', kb: 9 },
-  nastro:    { n: 'Giravolta di nastro', el: 'carta', k: 'spin', pw: 5, w: .1, a: .5, r: .14, cd: .9, rad: 2, an: 'spin', kb: 4 },
-  fiammifero:{ n: 'Fiammifero', el: 'brace', k: 'shot', pw: 10, w: .1, a: .06, r: .18, cd: 0, v: 17, rng: 11, an: 'cast', kb: 4 },
-  ventaglio: { n: 'Ventaglio rovente', el: 'brace', k: 'shot', num: 5, arc: .9, pw: 7, w: .16, a: .08, r: .22, cd: .9, v: 14, rng: 6.5, an: 'cast', kb: 5 },
-  colata:    { n: 'Colata', el: 'brace', k: 'quake', pw: 18, w: .3, a: .12, r: .26, cd: 1.7, rad: 3.4, an: 'slam', kb: 10 },
-  volata:    { n: 'Volata ardente', el: 'brace', k: 'dash', pw: 16, w: .12, a: .3, r: .14, cd: .9, v: 18, rad: .6, an: 'ram', kb: 9 },
-  falcetto:  { n: 'Falcetto verde', el: 'linfa', k: 'slash', pw: 11, w: .1, a: .1, r: .14, cd: 0, rng: 2.2, ang: 1.2, an: 'bite', kb: 5 },
-  ghianda:   { n: 'Tiro di ghianda', el: 'linfa', k: 'shot', pw: 11, w: .12, a: .06, r: .2, cd: 0, v: 16, rng: 11, an: 'cast', kb: 5 },
-  sporata:   { n: 'Sporata', el: 'linfa', k: 'bomb', pw: 17, w: .18, a: .08, r: .24, cd: 1.1, rng: 7, rad: 2.3, an: 'cast', kb: 7 },
-  sottobosco:{ n: 'Sottobosco', el: 'linfa', k: 'quake', pw: 18, w: .3, a: .12, r: .26, cd: 1.7, rad: 3.5, an: 'slam', kb: 9 },
-  ghiaiata:  { n: 'Ghiaiata', el: 'selce', k: 'shot', num: 4, arc: .7, pw: 8, w: .16, a: .08, r: .22, cd: .8, v: 14, rng: 7, an: 'cast', kb: 6 },
-  timbro:    { n: 'Gran timbro', el: 'selce', k: 'leap', pw: 20, w: .16, a: .42, r: .2, cd: 1.3, rng: 5.5, rad: 2.5, an: 'jump', kb: 10 },
-  scalpello: { n: 'Scalpello', el: 'selce', k: 'slash', pw: 12, w: .11, a: .1, r: .16, cd: 0, rng: 1.95, ang: 1, an: 'bite', kb: 7 },
-  smottata:  { n: 'Smottata', el: 'selce', k: 'dash', pw: 17, w: .16, a: .3, r: .16, cd: 1, v: 17, rad: .7, an: 'ram', kb: 12 },
-  puntina:   { n: 'Puntina', el: 'scintilla', k: 'shot', pw: 8, w: .06, a: .05, r: .13, cd: 0, v: 22, rng: 11, an: 'cast', kb: 3 },
-  filo:      { n: 'Filo scoperto', el: 'scintilla', k: 'beam', pw: 5, w: .2, a: .5, r: .2, cd: 1.3, rng: 9, rad: .6, an: 'cast', kb: 3 },
-  corto:     { n: 'Corto circuito', el: 'scintilla', k: 'quake', pw: 17, w: .24, a: .12, r: .24, cd: 1.5, rad: 3.3, an: 'slam', kb: 8 },
-  zigzag:    { n: 'Zig zag', el: 'scintilla', k: 'dash', pw: 14, w: .08, a: .24, r: .1, cd: .6, v: 23, rad: .5, an: 'ram', kb: 7 },
-  pennino:   { n: 'Pennino', el: 'marea', k: 'slash', pw: 11, w: .09, a: .1, r: .14, cd: 0, rng: 2.1, ang: 1.05, an: 'bite', kb: 5 },
-  macchia:   { n: 'Macchia d\'inchiostro', el: 'marea', k: 'bomb', pw: 17, w: .18, a: .08, r: .24, cd: 1.1, rng: 7, rad: 2.3, an: 'cast', kb: 7 },
-  getto:     { n: 'Getto teso', el: 'marea', k: 'beam', pw: 5, w: .2, a: .5, r: .2, cd: 1.3, rng: 8.5, rad: .7, an: 'cast', kb: 4 },
-  risacca:   { n: 'Risacca', el: 'marea', k: 'spin', pw: 6, w: .12, a: .55, r: .16, cd: 1.1, rad: 2.4, an: 'spin', kb: 5 },
-  gocciolone:{ n: 'Gocciolone', el: 'marea', k: 'shot', pw: 11, w: .12, a: .06, r: .2, cd: 0, v: 15, rng: 11, an: 'cast', kb: 5 },
+  ceffone:   { n: 'Ceffone di carta', el: 'carta', k: 'slash', s: 'rapida', pw: 8, w: .06, a: .08, r: .09, cd: 0, rng: 1.9, ang: 1.1, an: 'bite', kb: 3 },
+  testata:   { n: 'Testata', el: 'carta', k: 'dash', s: 'breve, sempre pronta', pw: 15, w: .1, a: .2, r: .14, cd: .45, v: 17, rad: .45, an: 'ram', kb: 9 },
+  nastro:    { n: 'Giravolta di nastro', el: 'carta', k: 'spin', s: 'attorno a te', pw: 7, w: .1, a: .55, r: .14, cd: 1.1, rad: 2.1, an: 'spin', kb: 3 },
+  fiammifero:{ n: 'Fiammifero', el: 'brace', k: 'shot', s: 'equilibrato', pw: 10, w: .1, a: .06, r: .18, cd: 0, v: 18, rng: 11, an: 'cast', kb: 4 },
+  ventaglio: { n: 'Ventaglio rovente', el: 'brace', k: 'shot', s: 'devastante da vicino', num: 5, arc: .8, pw: 11, w: .16, a: .08, r: .24, cd: 1.2, v: 15, rng: 5, an: 'cast', kb: 6 },
+  colata:    { n: 'Colata', el: 'brace', k: 'quake', s: 'lenta e potentissima', pw: 46, w: .48, a: .12, r: .3, cd: 1.9, rad: 3.4, an: 'slam', kb: 12 },
+  volata:    { n: 'Volata ardente', el: 'brace', k: 'dash', s: 'attraversa la stanza', pw: 22, w: .12, a: .4, r: .16, cd: 1.1, v: 19, rad: .65, an: 'ram', kb: 8 },
+  falcetto:  { n: 'Falcetto verde', el: 'linfa', k: 'slash', s: 'ampia', pw: 11, w: .11, a: .1, r: .15, cd: 0, rng: 2.4, ang: 1.75, an: 'bite', kb: 5 },
+  ghianda:   { n: 'Tiro di ghianda', el: 'linfa', k: 'shot', s: 'lento e pesante', pw: 19, w: .26, a: .06, r: .26, cd: 0, v: 14, rng: 11, an: 'cast', kb: 10 },
+  sporata:   { n: 'Sporata', el: 'linfa', k: 'bomb', s: 'area larga', pw: 20, w: .18, a: .08, r: .22, cd: 1.1, rng: 7, rad: 3, an: 'cast', kb: 6 },
+  sottobosco:{ n: 'Sottobosco', el: 'linfa', k: 'quake', s: 'enorme, allontana tutti', pw: 26, w: .32, a: .12, r: .26, cd: 1.6, rad: 4.4, an: 'slam', kb: 17 },
+  ghiaiata:  { n: 'Ghiaiata', el: 'selce', k: 'shot', s: 'raffica fitta', num: 4, arc: .34, pw: 11, w: .16, a: .08, r: .22, cd: 1, v: 16, rng: 8, an: 'cast', kb: 5 },
+  timbro:    { n: 'Gran timbro', el: 'selce', k: 'leap', s: 'potente, evita i colpi', pw: 36, w: .16, a: .44, r: .24, cd: 1.5, rng: 5.5, rad: 2.3, an: 'jump', kb: 10 },
+  scalpello: { n: 'Scalpello', el: 'selce', k: 'slash', s: 'lenta e pesante', pw: 22, w: .2, a: .1, r: .24, cd: 0, rng: 2, ang: .85, an: 'bite', kb: 11 },
+  smottata:  { n: 'Smottata', el: 'selce', k: 'dash', s: 'travolge tutto', pw: 31, w: .24, a: .32, r: .2, cd: 1.6, v: 16, rad: .95, an: 'ram', kb: 16 },
+  puntina:   { n: 'Puntina', el: 'scintilla', k: 'shot', s: 'rapidissimo', pw: 6, w: .04, a: .04, r: .09, cd: 0, v: 24, rng: 11, an: 'cast', kb: 1.5 },
+  filo:      { n: 'Filo scoperto', el: 'scintilla', k: 'beam', s: 'lungo e sottile', pw: 10, w: .22, a: .5, r: .2, cd: 1.5, rng: 10.5, rad: .4, an: 'cast', kb: 2 },
+  corto:     { n: 'Corto circuito', el: 'scintilla', k: 'quake', s: 'scatta subito', pw: 21, w: .1, a: .1, r: .2, cd: 1.2, rad: 2.7, an: 'slam', kb: 7 },
+  zigzag:    { n: 'Zig zag', el: 'scintilla', k: 'dash', s: 'fulminea', pw: 12, w: .05, a: .2, r: .08, cd: .25, v: 24, rad: .5, an: 'ram', kb: 4 },
+  pennino:   { n: 'Pennino', el: 'marea', k: 'slash', s: 'lunga portata', pw: 11, w: .1, a: .1, r: .15, cd: 0, rng: 2.9, ang: .75, an: 'bite', kb: 5 },
+  macchia:   { n: 'Macchia d\'inchiostro', el: 'marea', k: 'bomb', s: 'lontano e concentrato', pw: 30, w: .2, a: .08, r: .24, cd: 1.3, rng: 8.5, rad: 2, an: 'cast', kb: 8 },
+  getto:     { n: 'Getto teso', el: 'marea', k: 'beam', s: 'largo, respinge', pw: 9, w: .2, a: .55, r: .2, cd: 1.4, rng: 7.5, rad: .95, an: 'cast', kb: 5 },
+  risacca:   { n: 'Risacca', el: 'marea', k: 'spin', s: 'vortice largo', pw: 7, w: .14, a: .7, r: .16, cd: 1.4, rad: 2.8, an: 'spin', kb: 3 },
+  gocciolone:{ n: 'Gocciolone', el: 'marea', k: 'shot', s: 'trapassa i nemici', pierce: 1, sz: 1.5, pw: 11, w: .15, a: .06, r: .24, cd: 0, v: 13, rng: 11, an: 'cast', kb: 4 },
 };
+const HITS = m => m.k === 'spin' || m.k === 'beam' ? Math.round(m.a / (m.k === 'spin' ? .12 : .1)) : m.num || 1;
+// contro il giocatore conta un solo colpo per mossa: le mosse forti fanno più male, ma senza eccessi
+const foePw = m => 6 + Math.min(46, m.pw * (m.num ? 2 : HITS(m))) * .27;
 const KIND = { slash: 'Mischia', dash: 'Carica', spin: 'Rotante', shot: 'Tiro', bomb: 'Lancio', beam: 'Raggio', quake: 'Onda d\'urto', leap: 'Salto' };
 
 const TRAITS = {
@@ -93,3 +97,23 @@ const WORLDS = [
 ];
 const STAGES = WORLDS.length * 3;
 const stagePower = s => Math.round(100 * Math.pow(1.17, s));
+
+// Danno dei nemici al livello L (0-14): il primo mondo è tranquillo, poi sale. Con il touch sale meno, perché i comandi sono meno precisi.
+const foeAtk = (L, touch) => .42 + L * .045 + (touch ? 0 : Math.max(0, L - 2) * .05);
+
+// Tipi di nemico. hp e atk moltiplicano quelli della creatura, st = stelline, sh = probabilità del foglio, gl = della colla.
+const ROLES = {
+  base:     { sc: .92, hp: .27, atk: 1, spd: [.5, .62], st: 3, sh: .14, gl: .06 },
+  piccolo:  { sc: .64, hp: .1, atk: .55, spd: [.74, .9], st: 1, sh: .05, gl: .025 },
+  grosso:   { sc: 1.24, hp: .8, atk: 1.4, spd: [.38, .44], st: 7, sh: .26, gl: .16, kb: .35 },
+  tiratore: { sc: .86, hp: .2, atk: .9, spd: [.46, .54], st: 3, sh: .12, gl: .06, far: 1 },
+  elite:    { sc: 1.35, hp: 1.05, atk: 1.35, spd: [.55, .62], st: 11, sh: .4, gl: .4, kb: .5 },
+};
+// Ondate: da = primo livello in cui compaiono, q = quanti nemici per tipo al livello L (0-14).
+const GROUPS = {
+  misto:     { da: 0, q: L => ({ base: 3.4 + L * .2 }) },
+  sciame:    { da: 0, q: L => ({ piccolo: 6 + L * .35 }) },
+  tiratori:  { da: 1, q: L => ({ tiratore: 2 + L * .13, base: 2 }) },
+  massicci:  { da: 2, q: L => ({ grosso: 1 + L * .13, piccolo: 3 }) },
+  capitano:  { da: 4, q: L => ({ elite: 1, base: 2 + L * .1 }) },
+};
